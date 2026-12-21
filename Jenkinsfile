@@ -8,25 +8,25 @@ pipeline {
     }
 
     stages {
-        stage('1. Checkout Code') {
+        stage('Checkout Code') {
             steps {
                 checkout scm
             }
         }
 
-        stage('2. Application Build & Test') {
+        stage('Application Build & Test') {
             steps {
-                bat 'python -m py_compile app.py'
+                bat 'docker run --rm -v "%CD%:/app" -w /app python:3.11-slim python -m py_compile app.py'
             }
         }
 
-        stage('3. Build & Tag Docker Image') {
+        stage('Build & Tag Docker Image') {
             steps {
                 bat 'docker build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .'
             }
         }
 
-        stage('4. Push Image to Registry') {
+        stage('Push Image to Registry') {
             steps {
                 bat 'docker push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%'
                 bat 'docker push %REGISTRY%/%IMAGE_NAME%:latest'
