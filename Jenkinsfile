@@ -3,6 +3,7 @@ pipeline {
 
     environment {
         IMAGE = "localhost:5000/anil-demo-app"
+        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
     }
 
     stages {
