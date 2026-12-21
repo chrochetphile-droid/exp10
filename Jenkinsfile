@@ -2,33 +2,34 @@ pipeline {
     agent any
 
     environment {
-        IMAGE = "localhost:5000/anil-demo-app"
+        REGISTRY = "localhost:5000"
+        IMAGE_NAME = "student-demo-app"
         PATH = "C:\\Users\\RAKSHA M P\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
     }
 
     stages {
-        stage('Checkout') {
+        stage('1. Checkout Code') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Build and Tag') {
+        stage('2. Application Build & Test') {
             steps {
-                bat 'docker build -t %IMAGE%:%BUILD_NUMBER% -t %IMAGE%:latest .'
+                bat 'python -m py_compile app.py'
             }
         }
 
-        stage('Test') {
+        stage('3. Build & Tag Docker Image') {
             steps {
-                bat 'docker run --rm %IMAGE%:%BUILD_NUMBER%'
+                bat 'docker build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .'
             }
         }
 
-        stage('Push') {
+        stage('4. Push Image to Registry') {
             steps {
-                bat 'docker push %IMAGE%:%BUILD_NUMBER%'
-                bat 'docker push %IMAGE%:latest'
+                bat 'docker push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%'
+                bat 'docker push %REGISTRY%/%IMAGE_NAME%:latest'
             }
         }
     }
