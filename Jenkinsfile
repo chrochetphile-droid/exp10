@@ -2,33 +2,32 @@ pipeline {
     agent any
 
     environment {
-        REGISTRY = "localhost:5000"
-        IMAGE_NAME = "anil-demo-app"
+        IMAGE = "localhost:5000/anil-demo-app"
     }
 
     stages {
-        stage('Checkout Code') {
+        stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Application Build & Test') {
+        stage('Build and Tag') {
             steps {
-                bat 'py -3 -m py_compile app.py'
+                bat 'docker build -t %IMAGE%:%BUILD_NUMBER% -t %IMAGE%:latest .'
             }
         }
 
-        stage('Build & Tag Docker Image') {
+        stage('Test') {
             steps {
-                bat 'docker build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .'
+                bat 'docker run --rm %IMAGE%:%BUILD_NUMBER%'
             }
         }
 
-        stage('Push Image to Registry') {
+        stage('Push') {
             steps {
-                bat 'docker push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%'
-                bat 'docker push %REGISTRY%/%IMAGE_NAME%:latest'
+                bat 'docker push %IMAGE%:%BUILD_NUMBER%'
+                bat 'docker push %IMAGE%:latest'
             }
         }
     }
